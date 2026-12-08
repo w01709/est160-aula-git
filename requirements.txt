@@ -1,0 +1,2 @@
+manim==0.22.1
+manim-slides[pyside6]==5.7.1

@@ -1,0 +1,6 @@
+.venv/
+media/
+slides/
+__pycache__/
+*.html
+aula_git_assets/

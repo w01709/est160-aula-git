@@ -19,17 +19,36 @@
 
 Princípio que guia os cortes: **cada minuto da aula deve mostrar algo que o aluno vai repetir na próxima semana.** O que é curiosidade vai para um slide de "para saber mais".
 
-## 2. Decisão: manim-slides? **Não.**
+## 2. Decisão: manim-slides? **Sim** (revisada: a primeira recomendação era não usar)
 
-- Aula é hoje: manim exige escrever cada animação em Python, renderizar (minutos por cena) e depurar. Não cabe.
-- Mesmo com tempo, o ganho é baixo: o conteúdo visual da aula são ~3 diagramas (4 áreas, branches, fluxo de PR). Animação programática compensa quando há muitas variações parametrizadas, que não é o caso.
-- Risco no dia: player do manim-slides travando, vídeo sem som/tela, sem plano B.
+A recomendação inicial foi não usar, por causa do prazo. Pedro decidiu seguir com manim-slides, com uma página HTML simples de slides como saída se não desse certo. A versão foi gerada e renderizou sem erros.
 
-**O que usar no lugar (zero preparo extra):**
-- Slides comuns (Google Slides / o que já usa) para a parte teórica, curtos e com 1 ideia por slide.
-- Diagramas do Excalidraw "construídos" aos poucos: duplicar o slide e ir revelando setas (efeito de animação sem animação).
-- **Visualização ao vivo de branches**: [learngitbranching.js.org](https://learngitbranching.js.org/?NODEMO) em modo sandbox, ou [Visualizing Git](https://git-school.github.io/visualizing-git/). Digita `git commit`, `git branch`, `git merge` e a árvore desenha sozinha. Substitui o que o manim faria, é interativo e não precisa preparo.
-- Na prática, `git log --oneline --graph --all` no terminal mostra o mesmo grafo com o repositório real.
+**Arquivos**
+- `aula_git.py`: cena única `AulaGit`, com um método por slide. Usa só `Text` (Pango), sem LaTeX.
+- `requirements.txt`: `manim 0.22.1` + `manim-slides[pyside6] 5.7.1`, instalados em `.venv` (Python 3.14).
+- Saídas ignoradas pelo git: `media/`, `slides/` (vídeos + `AulaGit.json`), `aula_git.html` + `aula_git_assets/` (o HTML precisa da pasta junto).
+
+**Comandos** (PowerShell, na raiz do repositório)
+
+```powershell
+.venv\Scripts\manim-slides render --quality=h aula_git.py AulaGit   # 1080p (não use -qh: vira -h)
+.venv\Scripts\manim-slides present AulaGit                  # apresenta (setas/espaço avançam; F = tela cheia)
+.venv\Scripts\manim-slides convert AulaGit aula_git.html --open   # plano B: abre no navegador
+```
+
+Use `-ql` no lugar de `--quality=h` para testar mudanças rápido.
+
+**Conteúdo gerado (31 passos, ~11 slides)**: capa, mapa, abertura `trabalho_final_v3_AGORA_VAI`, linha do tempo (1991/2002/2005/2008), commits como snapshots (arquivo reaproveitado + hash), diff calculado na hora, git × GitHub, ciência de dados + `.gitignore`, as 4 áreas com o arquivo "andando" a cada comando (clone/add/commit/push/pull + `git status`), branches (switch → 2 commits → merge), GitHub Flow com animação em loop, transição "mão na massa".
+Cada `next_slide` traz **notas do apresentador** (`notes=`), visíveis no `manim-slides present`.
+
+**Riscos e mitigação**
+- Os slides são vídeos: editar um texto exige renderizar de novo. Revisar tudo **antes** da aula.
+- Plano B: o `aula_git.html` roda em qualquer navegador, sem Python. Copiar para um pendrive/nuvem.
+- No `present`, cada slide congela no último quadro. A cena força uma pausa curta antes de cada `next_slide`, para o quadro final não sair incompleto.
+
+**Complementos ao vivo** (continuam valendo)
+- [learngitbranching.js.org](https://learngitbranching.js.org/?NODEMO) em modo sandbox, se quiser responder perguntas sobre branches de improviso.
+- `git log --oneline --graph --all` na prática mostra o mesmo grafo dos slides, no repositório real.
 
 ## 3. Decisão: terminal ou interface gráfica? **Terminal como protagonista, interface como espelho.**
 
@@ -54,14 +73,14 @@ Alternativas gráficas para citar em 1 linha no fechamento: painel Source Contro
 | 1 | Mapa da aula | 1 min | |
 | 2 | Abertura: `trabalho_final_v3_AGORA_VAI_revisado.ipynb` | 2 min | Problema que todos já viveram. Prende mais que a história |
 | 3 | História e motivação (Linus, kernel, 2005) | 2 min | 1 slide, 3 frases |
-| 4 | Como o git pensa: commits são **fotos** (snapshots) do projeto, identificadas por hash | 3 min | **Corrigir a ideia de "blobs e diffs"**, ver abaixo |
+| 4 | Como o git pensa: commits são **snapshots** do projeto, identificadas por hash | 3 min | **Corrigir a ideia de "blobs e diffs"**, ver abaixo |
 | 5 | Git ≠ GitHub | 2 min | Git = ferramenta local; GitHub = onde o repositório remoto mora + colaboração (PR) |
 | 6 | Por que importa para cientistas de dados | 3 min | Reprodutibilidade, colaboração, portfólio. **Git não é para dados**: datasets, `.venv` e `.env` vão no `.gitignore`; notebooks geram diffs feios |
 | 7–8 | As 4 áreas e os comandos (fluxograma) | 6 min | Construir seta a seta |
 | 9 | Branches: linhas do tempo paralelas | 4 min | Ao vivo no learngitbranching sandbox |
 | 10 | Transição: "agora vamos fazer de verdade" | – | Deixar o fluxograma aberto |
 
-**Correção técnica importante (slide 4):** o git **não** guarda diffs. Ele guarda *snapshots*: cada commit aponta para uma árvore de arquivos (blobs), e arquivo que não mudou é reaproveitado pelo mesmo hash. O diff é **calculado na hora** em que você pede (`git diff`). Compressão por deltas existe, mas só como otimização interna de armazenamento (packfiles). Para calouros basta: "commit = foto do projeto inteiro; git é esperto e não duplica o que não mudou".
+**Correção técnica importante (slide 4):** o git **não** guarda diffs. Ele guarda *snapshots*: cada commit aponta para uma árvore de arquivos (blobs), e arquivo que não mudou é reaproveitado pelo mesmo hash. O diff é **calculado na hora** em que você pede (`git diff`). Compressão por deltas existe, mas só como otimização interna de armazenamento (packfiles). Para calouros basta: "commit = snapshot do projeto inteiro; git é esperto e não duplica o que não mudou".
 
 **Removido da teoria:** slide "o que é o Vercel". Vai para a prática, explicado na hora em que for usado (just-in-time; slide antes da hora é esquecido até lá).
 
@@ -135,7 +154,9 @@ Fluxo de trabalho: **GitHub Flow** (main + branch de feature + PR). Sem `develop
 
 - [ ] Decidir nome do repositório e o conteúdo inicial do `index.html`.
 - [ ] Ajustar o fluxograma (typo, comandos, diagrama do PR).
-- [ ] Montar os ~10 slides da teoria.
+- [x] Montar os ~10 slides da teoria (`aula_git.py`, manim-slides).
+- [ ] Revisar o texto dos slides e assistir ao `present` inteiro uma vez.
+- [ ] Trocar a URL de exemplo do último slide (`github.com/turma/aula-git`) pela URL real do repositório.
 - [ ] Testar o fluxo inteiro uma vez antes da aula, cronometrando (principalmente o tempo de deploy do Vercel).
 - [ ] Confirmar se há colega/monitor para aprovar o PR ao vivo.
 - [ ] Decidir se o bloco G (conflito) entra.
@@ -143,3 +164,4 @@ Fluxo de trabalho: **GitHub Flow** (main + branch de feature + PR). Sem `develop
 ## Histórico de decisões
 
 - 2026-12-08: manim-slides descartado (prazo + custo/benefício). Terminal como foco com painel do editor e fluxograma como espelho visual. Branch `develop` e deploys separados substituídos por GitHub Flow + preview automático do Vercel. Alunos só assistem; HTML simples como projeto.
+- 2026-12-08: decisão sobre manim-slides revertida a pedido do Pedro: slides da teoria feitos em manim-slides (`aula_git.py`), com export HTML como plano B.
