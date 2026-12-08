@@ -25,21 +25,30 @@ A recomendação inicial foi não usar, por causa do prazo. Pedro decidiu seguir
 
 **Arquivos**
 - `aula_git.py`: cena única `AulaGit`, com um método por slide. Usa só `Text` (Pango), sem LaTeX.
+- **Proporção 4:3** (o apresentador usa essa tela): quadro de 10,67 × 8 unidades; a largura em pixels acompanha a qualidade (`-ql` = 640×480, `--quality=m` = 960×720, padrão adotado). Textos largos passam pelo helper `fit()`, que encolhe o que não cabe.
+- **Vocabulário**: usar "snapshot" (não "foto") em slides e falas; a tradução literal soava estranha.
 - `requirements.txt`: `manim 0.22.1` + `manim-slides[pyside6] 5.7.1`, instalados em `.venv` (Python 3.14).
 - Saídas ignoradas pelo git: `media/`, `slides/` (vídeos + `AulaGit.json`), `aula_git.html` + `aula_git_assets/` (o HTML precisa da pasta junto).
 
 **Comandos** (PowerShell, na raiz do repositório)
 
 ```powershell
-.venv\Scripts\manim-slides render --quality=h aula_git.py AulaGit   # 1080p (não use -qh: vira -h)
+.venv\Scripts\manim-slides render --quality=m aula_git.py AulaGit   # 960x720, 4:3 (use --quality=; -qh vira -h)
 .venv\Scripts\manim-slides present AulaGit                  # apresenta (setas/espaço avançam; F = tela cheia)
 .venv\Scripts\manim-slides convert AulaGit aula_git.html --open   # plano B: abre no navegador
 ```
 
-Use `-ql` no lugar de `--quality=h` para testar mudanças rápido.
+Use `-ql` no lugar de `--quality=m` para testar mudanças rápido. Resolução final em 720p (não 1080p): renderiza bem mais rápido e o projetor não mostra diferença; dá para reeditar várias vezes.
 
 **Conteúdo gerado (31 passos, ~11 slides)**: capa, mapa, abertura `trabalho_final_v3_AGORA_VAI`, linha do tempo (1991/2002/2005/2008), commits como snapshots (arquivo reaproveitado + hash), diff calculado na hora, git × GitHub, ciência de dados + `.gitignore`, as 4 áreas com o arquivo "andando" a cada comando (clone/add/commit/push/pull + `git status`), branches (switch → 2 commits → merge), GitHub Flow com animação em loop, transição "mão na massa".
 Cada `next_slide` traz **notas do apresentador** (`notes=`), visíveis no `manim-slides present`.
+
+**Aviso no `present`: `could not find any MFT for the given media type`**
+Linhas como `[av1_mf ...] could not create MFT` e `[h264_mf ...] MFT name: 'H264 Encoder MFT'` são log do FFmpeg embutido no Qt (PySide6). Ao abrir o player, ele consulta os codificadores do Windows Media Foundation; o AV1 não existe na máquina e o aviso aparece. Não é erro dos slides: os vídeos são H.264 e não usam AV1.
+- Se o `present` abre e toca: ignorar.
+- Se travar ou não abrir: usar o backend nativo do Windows no Qt, antes de apresentar: `$env:QT_MEDIA_BACKEND = "windows"` (não testado aqui).
+- Saída garantida: o plano B em HTML não usa Qt.
+- O `present` lê `slides/AulaGit.json`, não o `.py`: renderizar antes de apresentar. `python aula_git.py` sozinho não faz nada.
 
 **Riscos e mitigação**
 - Os slides são vídeos: editar um texto exige renderizar de novo. Revisar tudo **antes** da aula.
@@ -165,3 +174,4 @@ Fluxo de trabalho: **GitHub Flow** (main + branch de feature + PR). Sem `develop
 
 - 2026-12-08: manim-slides descartado (prazo + custo/benefício). Terminal como foco com painel do editor e fluxograma como espelho visual. Branch `develop` e deploys separados substituídos por GitHub Flow + preview automático do Vercel. Alunos só assistem; HTML simples como projeto.
 - 2026-12-08: decisão sobre manim-slides revertida a pedido do Pedro: slides da teoria feitos em manim-slides (`aula_git.py`), com export HTML como plano B.
+- 2026-12-08: slides convertidos para 4:3 (tela do apresentador) e "fotos" trocado por "snapshots" em todo o material.

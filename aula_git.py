@@ -1,6 +1,6 @@
 """Slides da parte teórica da aula de Git (manim-slides).
 
-Renderizar:   manim-slides render --quality=h aula_git.py AulaGit  (-qh vira -h!)
+Renderizar:   manim-slides render --quality=m aula_git.py AulaGit  (960x720; use --quality=, -qh vira -h)
 Apresentar:   manim-slides present AulaGit
 Plano B HTML: manim-slides convert AulaGit aula_git.html --open
 
@@ -40,6 +40,13 @@ from manim_slides import Slide
 
 # ---------------------------------------------------------------- estilo
 config.background_color = "#FFFFFF"
+# Tela 4:3 (o apresentador usa essa proporção). Altura do quadro fica em 8 unidades,
+# então os tamanhos de fonte valem o mesmo que no 16:9; só a largura encolhe.
+# Mantém a altura escolhida pela qualidade (-ql = 480, --quality=h = 1080) e ajusta a largura.
+config.pixel_width = round(config.pixel_height * 4 / 3)
+config.frame_height = 8.0
+config.frame_width = 8.0 * 4 / 3
+W = config.frame_width  # ~10.67
 
 FG = "#1E1E1E"
 MUTED = "#6B6B6B"
@@ -60,12 +67,25 @@ def T(s, size=32, color=FG, **kw):
     return Text(s, font=FONT, font_size=size, color=color, **kw)
 
 
+def TC(s, size=32, color=FG, buff=0.1, **kw):
+    """Texto de várias linhas, centralizado (Text alinha à esquerda)."""
+    return VGroup(*[T(line, size, color, **kw) for line in s.split("\n")]).arrange(DOWN, buff=buff)
+
+
 def code(s, size=28, color=FG, **kw):
     return Text(s, font=MONO, font_size=size, color=color, **kw)
 
 
+def fit(m, maxw=None):
+    """Encolhe m se passar da largura útil da tela."""
+    maxw = maxw or W - 0.9
+    if m.width > maxw:
+        m.scale_to_fit_width(maxw)
+    return m
+
+
 def title(s):
-    return T(s, 44, weight=BOLD).to_edge(UP, buff=0.35)
+    return fit(T(s, 44, weight=BOLD)).to_edge(UP, buff=0.35)
 
 
 def bullets(items, size=30, buff=0.35):
@@ -114,16 +134,21 @@ class AulaGit(Slide):
     def next_slide(self, *args, **kwargs):
         # Segura um instante o estado final: sem isso o último quadro do slide
         # (o que fica parado na tela) sai com a última letra ainda aparecendo.
-        self.wait(0.15)
+        # Sem animação ainda (ex.: início da cena), não espera: evitaria um slide vazio.
+        if self._current_animation > self._start_animation:
+            self.wait(0.15)
         super().next_slide(*args, **kwargs)
 
     def limpar(self, notes=""):
+        # notes vale para o slide que COMEÇA aqui (a limpeza + o conteúdo novo),
+        # não para o que está terminando. Regra do next_slide do manim-slides.
         self.next_slide(notes=notes)
         if self.mobjects:
             self.play(*[FadeOut(m) for m in self.mobjects], run_time=0.5)
 
     # 1 -----------------------------------------------------------------
     def capa(self):
+        self.next_slide(notes="Apresentação rápida. Quem já usou git? Quem já perdeu um arquivo?")
         # mini grafo de commits como "logo"
         a, b, c = Dot([-1, 0, 0], 0.16, color=GIT), Dot([0, 0, 0], 0.16, color=GIT), Dot([1, 0.7, 0], 0.16, color=GIT)
         d = Dot([2, 0, 0], 0.16, color=GIT)
@@ -134,13 +159,13 @@ class AulaGit(Slide):
             Line(c, d, color=GIT, stroke_width=6),
         )
         logo = VGroup(linhas, a, b, c, d).move_to(UP * 1.6)
-        t = T("EST160 - Aprendendo a usar o git", 56, weight=BOLD).next_to(logo, DOWN, buff=0.6)
+        t = fit(T("EST160 - Aprendendo a usar o git", 56, weight=BOLD)).next_to(logo, DOWN, buff=0.6)
         sub = T("e versionando código sem medo", 32, MUTED).next_to(t, DOWN, buff=0.3)
 
         self.play(Create(linhas), *[GrowFromCenter(x) for x in (a, b, c, d)], run_time=1.5)
         self.play(Write(t), FadeIn(sub, shift=UP * 0.2))
 
-        self.limpar(notes="Apresentação rápida. Quem já usou git? Quem já perdeu um arquivo?")
+        self.limpar(notes="Mapa da aula: ~25 min de teoria, depois prática.")
 
         tt = title("O que vamos ver hoje")
         mapa = bullets(
@@ -153,13 +178,14 @@ class AulaGit(Slide):
                 "Branches e Pull Requests",
                 "Mão na massa: do zero ao deploy",
             ]
-        ).next_to(tt, DOWN, buff=0.6)
+        )
+        fit(mapa).next_to(tt, DOWN, buff=0.6)
         self.play(FadeIn(tt))
         self.play(FadeIn(mapa, lag_ratio=0.15, shift=RIGHT * 0.2), run_time=2)
 
     # 2 -----------------------------------------------------------------
     def abertura(self):
-        self.limpar(notes="Mapa da aula: ~25 min de teoria, depois prática.")
+        self.limpar(notes="Esperar a risada. Todo mundo já fez isso.")
 
         nomes = [
             "trabalho_final.ipynb",
@@ -171,13 +197,13 @@ class AulaGit(Slide):
         linhas = VGroup()
         for n in nomes:
             icon = file_icon(ORANGE)
-            linhas.add(VGroup(icon, code(n, 28).next_to(icon, RIGHT, buff=0.3)))
-        linhas.arrange(DOWN, aligned_edge=LEFT, buff=0.3).move_to(UP * 0.6)
+            linhas.add(VGroup(icon, code(n, 26).next_to(icon, RIGHT, buff=0.3)))
+        fit(linhas.arrange(DOWN, aligned_edge=LEFT, buff=0.3)).move_to(UP * 0.8)
 
         for ln in linhas:
             self.play(FadeIn(ln, shift=DOWN * 0.2), run_time=0.45)
 
-        self.next_slide(notes="Esperar a risada. Todo mundo já fez isso.")
+        self.next_slide()
 
         perguntas = VGroup(
             T("Qual é a versão certa?", 30, RED),
@@ -193,44 +219,44 @@ class AulaGit(Slide):
 
     # 3 -----------------------------------------------------------------
     def historia(self):
-        self.limpar()
+        self.limpar(notes="Só a ideia: git foi feito para um projeto enorme, com milhares de pessoas.")
         tt = title("De onde veio o git")
-        eixo = Line(LEFT * 6, RIGHT * 6, color=MUTED, stroke_width=4).shift(DOWN * 0.2)
+        eixo = Line(LEFT * (W / 2 - 0.5), RIGHT * (W / 2 - 0.5), color=MUTED, stroke_width=4).shift(DOWN * 0.2)
         marcos = [
-            (-5.0, "1991", "Linux nasce"),
-            (-1.7, "2002", "kernel adota o\nBitKeeper (pago)"),
-            (1.6, "2005", "licença cortada:\nLinus cria o git"),
-            (4.9, "2008", "nasce o GitHub"),
+            (-3.9, "1991", "Linux nasce"),
+            (-1.3, "2002", "kernel adota o\nBitKeeper (pago)"),
+            (1.3, "2005", "licença cortada:\nLinus cria o git"),
+            (3.9, "2008", "nasce o\nGitHub"),
         ]
         self.play(FadeIn(tt), Create(eixo))
         for x, ano, txt in marcos:
             p = Dot([x, -0.2, 0], 0.13, color=GIT)
             a = T(ano, 34, GIT, weight=BOLD).next_to(p, UP, buff=0.3)
-            d = T(txt, 24).next_to(p, DOWN, buff=0.35)
+            d = TC(txt, 22, buff=0.06).next_to(p, DOWN, buff=0.35)
             self.play(GrowFromCenter(p), FadeIn(a, shift=DOWN * 0.1), FadeIn(d), run_time=0.7)
-        hoje = T("Hoje: padrão da indústria, da academia e da ciência de dados.", 28, MUTED).to_edge(DOWN, buff=0.6)
+        hoje = TC("Hoje: padrão na indústria, na academia\ne na ciência de dados.", 28, MUTED).to_edge(DOWN, buff=0.6)
         self.play(FadeIn(hoje))
 
     # 4 -----------------------------------------------------------------
     def snapshots(self):
-        self.limpar(notes="Só a ideia: git foi feito para um projeto enorme, com milhares de pessoas.")
+        self.limpar()
         tt = title("Commit = um snapshot do projeto inteiro")
         self.play(FadeIn(tt))
 
         def chip(nome, cor):
-            r = card(3.0, 0.55, cor, opacity=0.18, radius=0.1)
-            return VGroup(r, code(nome, 22).move_to(r))
+            r = card(2.5, 0.5, cor, opacity=0.18, radius=0.1)
+            return VGroup(r, code(nome, 20).move_to(r))
 
-        xs = [-4.6, 0, 4.6]
+        xs = [-3.55, 0, 3.55]
         caixas, titulos = [], []
         for i, x in enumerate(xs):
-            b = card(3.6, 3.2, FG, opacity=0.0).move_to([x, 0.2, 0])
-            t = T(f"commit {i + 1}", 28, weight=BOLD).move_to(b.get_top() + DOWN * 0.4)
+            b = card(2.9, 3.0, FG, opacity=0.0).move_to([x, 0.4, 0])
+            t = T(f"commit {i + 1}", 26, weight=BOLD).move_to(b.get_top() + DOWN * 0.4)
             caixas.append(b)
             titulos.append(t)
 
         def pos(i, k):
-            return caixas[i].get_top() + DOWN * (1.05 + 0.7 * k)
+            return caixas[i].get_top() + DOWN * (1.0 + 0.65 * k)
 
         c1 = [chip("README.md   v1", BLUE).move_to(pos(0, 0)), chip("analise.py  v1", ORANGE).move_to(pos(0, 1))]
         self.play(Create(caixas[0]), FadeIn(titulos[0]))
@@ -245,7 +271,7 @@ class AulaGit(Slide):
         self.play(TransformFromCopy(c1[0], c2_readme))
         self.play(FadeIn(c2_analise, shift=UP * 0.2))
         self.play(Indicate(c2_analise, color=GREEN))
-        legenda = T("Arquivo igual → o git reaproveita, não copia de novo", 26, MUTED).to_edge(DOWN, buff=0.5)
+        legenda = fit(T("Arquivo igual → o git reaproveita, não copia de novo", 26, MUTED)).to_edge(DOWN, buff=0.8)
         self.play(FadeIn(legenda))
 
         self.next_slide(notes="Novo arquivo de gráfico; os outros dois são reaproveitados.")
@@ -263,14 +289,14 @@ class AulaGit(Slide):
         hashes = VGroup(
             *[code(h, 24, GIT).next_to(caixas[i], DOWN, buff=0.2) for i, h in enumerate(["a3f9c1e", "7d02b4a", "e51c9f0"])]
         )
-        nova = T("Cada snapshot tem um código único: o hash", 26, MUTED).to_edge(DOWN, buff=0.5)
+        nova = fit(T("Cada snapshot tem um código único: o hash", 26, MUTED)).to_edge(DOWN, buff=0.8)
         self.play(FadeIn(hashes, lag_ratio=0.3), Transform(legenda, nova))
 
     # 5 -----------------------------------------------------------------
     def diff(self):
-        self.limpar()
+        self.limpar(notes="Por isso o git é rápido e leve com código: arquivos de texto, pequenos, que mudam pouco.")
         tt = title("E o diff?")
-        sub = T("Não fica guardado: o git calcula na hora, comparando dois snapshots.", 30).next_to(tt, DOWN, buff=0.5)
+        sub = TC("Não fica guardado: o git calcula na hora,\ncomparando dois snapshots.", 30).next_to(tt, DOWN, buff=0.5)
         self.play(FadeIn(tt), FadeIn(sub))
 
         linhas = [
@@ -289,32 +315,32 @@ class AulaGit(Slide):
                 bloco.add(VGroup(r, t))
             else:
                 bloco.add(t)
-        bloco.arrange(DOWN, aligned_edge=LEFT, buff=0.18).next_to(sub, DOWN, buff=0.6)
+        fit(bloco.arrange(DOWN, aligned_edge=LEFT, buff=0.18), W - 1.6).next_to(sub, DOWN, buff=0.6)
         moldura = card(bloco.width + 0.6, bloco.height + 0.6, FG, opacity=0.03).move_to(bloco)
         self.play(Create(moldura))
         self.play(FadeIn(bloco, lag_ratio=0.25), run_time=2)
 
     # 6 -----------------------------------------------------------------
     def git_vs_github(self):
-        self.limpar(notes="Por isso o git é rápido e leve com código: arquivos de texto, pequenos, que mudam pouco.")
+        self.limpar()
         tt = title("Git não é GitHub")
 
         def coluna(nome, cor, itens):
-            box = card(5.6, 4.0, cor)
+            box = card(4.8, 3.6, cor)
             n = T(nome, 40, cor, weight=BOLD).move_to(box.get_top() + DOWN * 0.55)
-            lista = bullets(itens, 26, 0.3).next_to(n, DOWN, buff=0.4)
+            lista = fit(bullets(itens, 23, 0.3), 4.4).next_to(n, DOWN, buff=0.4)
             return VGroup(box, n, lista)
 
         git = coluna("git", GIT, ["programa no seu computador", "guarda o histórico (snapshots)", "funciona offline"])
         hub = coluna("GitHub", FG, ["site que hospeda repositórios", "backup e compartilhamento", "Pull Requests e revisão"])
-        VGroup(git, hub).arrange(RIGHT, buff=0.8).shift(DOWN * 0.2)
+        VGroup(git, hub).arrange(RIGHT, buff=0.35).shift(DOWN * 0.1)
 
         self.play(FadeIn(tt))
         self.play(FadeIn(git, shift=RIGHT * 0.3))
         self.next_slide()
         self.play(FadeIn(hub, shift=LEFT * 0.3))
         self.next_slide(notes="Alternativas ao GitHub: GitLab, Bitbucket. O git é o mesmo.")
-        analogia = T("git está para o GitHub assim como o e-mail está para o Gmail", 28, MUTED).to_edge(DOWN, buff=0.45)
+        analogia = TC("git está para o GitHub\nassim como o e-mail está para o Gmail", 28, MUTED).to_edge(DOWN, buff=0.45)
         self.play(Write(analogia))
 
     # 7 -----------------------------------------------------------------
@@ -330,10 +356,7 @@ class AulaGit(Slide):
             n = T(nome, 34, cor, weight=BOLD)
             d = T(desc, 26, MUTED)
             itens.add(VGroup(n, d).arrange(DOWN, aligned_edge=LEFT, buff=0.12))
-        itens.arrange(DOWN, aligned_edge=LEFT, buff=0.5)
-        if itens.width > 6.4:
-            itens.scale_to_fit_width(6.4)
-        itens.next_to(tt, DOWN, buff=0.6).to_edge(LEFT, buff=0.7)
+        fit(itens.arrange(DOWN, aligned_edge=LEFT, buff=0.5)).next_to(tt, DOWN, buff=0.8)
         self.play(FadeIn(tt))
         for it in itens:
             self.play(FadeIn(it, shift=RIGHT * 0.2), run_time=0.6)
@@ -348,8 +371,9 @@ class AulaGit(Slide):
             code(".env      # senhas!", 28),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
         moldura = card(gi.width + 0.7, gi.height + 0.6, RED, opacity=0.05).move_to(gi)
-        nb = T("notebooks funcionam,\nmas o diff é difícil de ler", 24, MUTED)
-        lado = VGroup(aviso, VGroup(moldura, gi), nb).arrange(DOWN, buff=0.4).to_edge(RIGHT, buff=0.7).shift(DOWN * 0.3)
+        nb = TC("notebooks funcionam,\nmas o diff é difícil de ler", 24, MUTED)
+        VGroup(aviso, VGroup(moldura, gi), nb).arrange(DOWN, buff=0.4).next_to(tt, DOWN, buff=0.6)
+        self.play(FadeOut(itens))
         self.play(FadeIn(aviso))
         self.play(Create(moldura), FadeIn(gi, lag_ratio=0.2))
         self.play(FadeIn(nb))
@@ -359,19 +383,20 @@ class AulaGit(Slide):
         self.limpar()
         tt = title("Onde o seu código mora")
 
-        xs = [-5.4, -1.8, 1.8, 5.4]
-        regiao_local = Rectangle(width=10.6, height=6.0, fill_color=LOCAL_BG, fill_opacity=1, stroke_width=0)
-        regiao_local.move_to([-1.8, 0.0, 0])
-        regiao_remota = Rectangle(width=3.6, height=6.0, fill_color=REMOTE_BG, fill_opacity=1, stroke_width=0)
+        xs = [-3.9, -1.3, 1.3, 3.9]
+        divisa = 2.6  # fronteira entre seu computador e o GitHub
+        regiao_local = Rectangle(width=W / 2 + divisa, height=6.0, fill_color=LOCAL_BG, fill_opacity=1, stroke_width=0)
+        regiao_local.move_to([(divisa - W / 2) / 2, 0.0, 0])
+        regiao_remota = Rectangle(width=W / 2 - divisa, height=6.0, fill_color=REMOTE_BG, fill_opacity=1, stroke_width=0)
         regiao_remota.next_to(regiao_local, RIGHT, buff=0)
         rot_local = T("seu computador", 20, MUTED).move_to(regiao_local.get_corner(UP + LEFT) + RIGHT * 1.1 + DOWN * 0.25)
-        rot_remoto = T("GitHub", 20, MUTED).move_to(regiao_remota.get_corner(UP + LEFT) + RIGHT * 0.6 + DOWN * 0.25)
+        rot_remoto = T("GitHub", 20, MUTED).move_to(regiao_remota.get_corner(UP + LEFT) + RIGHT * 0.5 + DOWN * 0.25)
 
         nomes = [("Pasta de\ntrabalho", ORANGE), ("Stage\n(seleção)", BLUE), ("Repositório\nlocal", GREEN), ("Repositório\nremoto", PURPLE)]
         cabecalhos, vidas = VGroup(), VGroup()
         for x, (n, cor) in zip(xs, nomes):
-            b = card(2.8, 0.95, cor, opacity=1, radius=0.12).move_to([x, 2.1, 0])
-            t = T(n, 22, "#FFFFFF", weight=BOLD).move_to(b)
+            b = card(2.35, 0.95, cor, opacity=1, radius=0.12).move_to([x, 2.1, 0])
+            t = fit(T(n, 21, "#FFFFFF", weight=BOLD), 2.15).move_to(b)
             cabecalhos.add(VGroup(b, t))
             vidas.add(Line([x, 1.6, 0], [x, -2.8, 0], color=MUTED, stroke_width=3))
 
@@ -394,8 +419,8 @@ class AulaGit(Slide):
             self.next_slide(notes=nota)
             ini, fim = [xs[a], y, 0], [xs[b], y, 0]
             seta = Arrow(ini, fim, buff=0.05, color=cor, stroke_width=10, max_tip_length_to_length_ratio=0.06)
-            rot = code(cmd, 24, cor, weight=BOLD).next_to(seta, UP, buff=0.05)
-            nova = T(txt, 26).to_edge(DOWN, buff=0.3)
+            rot = code(cmd, 22, cor, weight=BOLD).next_to(seta, UP, buff=0.05)
+            nova = fit(T(txt, 26)).to_edge(DOWN, buff=0.3)
             anims = [GrowArrow(seta), FadeIn(rot)]
             anims.append(FadeIn(nova) if primeira else Transform(legenda, nova))
             self.play(*anims)
@@ -410,7 +435,7 @@ class AulaGit(Slide):
             self.play(arquivo.animate.move_to(fim), run_time=1)
 
         self.next_slide(notes="git status é o 'onde estou?'. Rodem sempre, antes e depois de tudo.")
-        status = T("git status: mostra em que área cada arquivo está", 26, GIT, weight=BOLD).to_edge(DOWN, buff=0.3)
+        status = fit(T("git status: mostra em que área cada arquivo está", 26, GIT, weight=BOLD)).to_edge(DOWN, buff=0.3)
         self.play(FadeOut(arquivo), Transform(legenda, status))
         self.play(Circumscribe(cabecalhos, color=GIT, buff=0.15))
 
@@ -421,7 +446,7 @@ class AulaGit(Slide):
         self.play(FadeIn(tt))
 
         y_main, y_feat = -0.4, 1.3
-        c1, c2 = Dot([-5, y_main, 0], 0.2, color=GIT), Dot([-3, y_main, 0], 0.2, color=GIT)
+        c1, c2 = Dot([-4.2, y_main, 0], 0.2, color=GIT), Dot([-2.4, y_main, 0], 0.2, color=GIT)
         l12 = Line(c1, c2, color=GIT, stroke_width=6)
         main = tag("main", FG).next_to(c2, DOWN, buff=0.35)
         legenda = code("main: a versão que está no ar", 28).to_edge(DOWN, buff=0.7)
@@ -430,24 +455,24 @@ class AulaGit(Slide):
 
         def passo(texto, nota=""):
             self.next_slide(notes=nota)
-            nova = code(texto, 28).to_edge(DOWN, buff=0.7)
+            nova = fit(code(texto, 28)).to_edge(DOWN, buff=0.7)
             return Transform(legenda, nova)
 
         feat = tag("feature/nova-cor", BLUE).next_to(c2, UP, buff=0.35)
         self.play(passo("$ git switch -c feature/nova-cor", "Criar branch é barato: só um nome apontando para um snapshot."), FadeIn(feat))
 
-        f1 = Dot([-1, y_feat, 0], 0.2, color=BLUE)
+        f1 = Dot([-0.6, y_feat, 0], 0.2, color=BLUE)
         l2f = Line(c2, f1, color=BLUE, stroke_width=6)
         self.play(passo('$ git commit -m "muda a cor de fundo"'))
         self.play(Create(l2f), GrowFromCenter(f1), feat.animate.next_to(f1, UP, buff=0.35))
 
-        f2 = Dot([1, y_feat, 0], 0.2, color=BLUE)
+        f2 = Dot([1.2, y_feat, 0], 0.2, color=BLUE)
         lff = Line(f1, f2, color=BLUE, stroke_width=6)
         self.play(passo('$ git commit -m "ajusta o título"', "A main não foi tocada. O que está no ar continua funcionando."))
         self.play(Create(lff), GrowFromCenter(f2), feat.animate.next_to(f2, UP, buff=0.35))
         self.play(Indicate(main, color=GREEN))
 
-        m = Dot([3, y_main, 0], 0.2, color=GIT)
+        m = Dot([3.0, y_main, 0], 0.2, color=GIT)
         l2m = Line(c2, m, color=GIT, stroke_width=6)
         lfm = Line(f2, m, color=BLUE, stroke_width=6)
         self.play(passo("Pull Request aprovado → merge na main", "O merge junta as duas linhas. Na prática faremos pelo GitHub."))
@@ -461,18 +486,18 @@ class AulaGit(Slide):
         etapas = [("main", FG), ("branch", BLUE), ("commits", BLUE), ("Pull\nRequest", PURPLE), ("merge", GREEN), ("deploy", GIT)]
         caixas = VGroup()
         for nome, cor in etapas:
-            b = card(1.7, 1.1, cor, opacity=0.15)
-            caixas.add(VGroup(b, T(nome, 24, cor, weight=BOLD).move_to(b)))
-        caixas.arrange(RIGHT, buff=0.6).shift(UP * 0.3)
+            b = card(1.35, 1.0, cor, opacity=0.15)
+            caixas.add(VGroup(b, fit(T(nome, 21, cor, weight=BOLD), 1.2).move_to(b)))
+        fit(caixas.arrange(RIGHT, buff=0.42)).shift(UP * 0.3)
         setas = VGroup(
-            *[Arrow(caixas[i].get_right(), caixas[i + 1].get_left(), buff=0.05, color=MUTED, stroke_width=5) for i in range(len(caixas) - 1)]
+            *[Arrow(caixas[i].get_right(), caixas[i + 1].get_left(), buff=0.03, color=MUTED, stroke_width=5, max_tip_length_to_length_ratio=0.4) for i in range(len(caixas) - 1)]
         )
         self.play(FadeIn(tt))
         self.play(FadeIn(caixas, lag_ratio=0.2), Create(setas), run_time=2)
 
         caminho = VMobject().set_points_as_corners([c.get_bottom() + DOWN * 0.35 for c in caixas])
         ponto = Dot(caminho.get_start(), 0.12, color=GIT)
-        nota = T("É assim em empresas, em projetos open source e nos seus trabalhos em grupo.", 26, MUTED).to_edge(DOWN, buff=0.8)
+        nota = TC("É assim em empresas, em projetos open source\ne nos seus trabalhos em grupo.", 26, MUTED).to_edge(DOWN, buff=0.8)
         self.play(FadeIn(ponto), FadeIn(nota))
 
         self.next_slide(loop=True, notes="Ficar falando sobre o fluxo enquanto o ponto percorre.")
@@ -483,8 +508,8 @@ class AulaGit(Slide):
     def mao_na_massa(self):
         self.limpar(notes="Transição para a prática. Deixar o fluxograma do Excalidraw aberto.")
         t = T("Agora, mão na massa", 60, weight=BOLD).shift(UP * 1.2)
-        terminal = card(9.5, 1.4, FG, opacity=0.92, radius=0.12).next_to(t, DOWN, buff=0.8)
-        cmd = code("$ git clone github.com/turma/aula-git", 30, "#E8E8E8").move_to(terminal)
+        terminal = card(W - 1.0, 1.4, FG, opacity=0.92, radius=0.12).next_to(t, DOWN, buff=0.8)
+        cmd = fit(code("$ git clone github.com/turma/aula-git", 30, "#E8E8E8"), W - 1.6).move_to(terminal)
         self.play(Write(t))
         self.play(FadeIn(terminal))
         self.play(AddTextLetterByLetter(cmd), run_time=2)
