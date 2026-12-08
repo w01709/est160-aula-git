@@ -24,7 +24,8 @@ Princípio que guia os cortes: **cada minuto da aula deve mostrar algo que o alu
 A recomendação inicial foi não usar, por causa do prazo. Pedro decidiu seguir com manim-slides, com uma página HTML simples de slides como saída se não desse certo. A versão foi gerada e renderizou sem erros.
 
 **Arquivos**
-- `aula_git.py`: cena única `AulaGit`, com um método por slide. Usa só `Text` (Pango), sem LaTeX.
+- `aula_git.py`: cena única `AulaGit`, com um método por slide. Só layout, cores e animação. Usa só `Text` (Pango), sem LaTeX.
+- `textos.json`: **todos os textos e notas do apresentador**, um bloco por slide, na ordem da apresentação. Para mudar uma frase, edite só este arquivo e renderize de novo. O bloco `_leia_me` no topo lista as regras: `\n` quebra a linha, e algumas listas têm tamanho fixo (o render para com uma mensagem clara se o tamanho mudar).
 - **Proporção 4:3** (o apresentador usa essa tela): quadro de 10,67 × 8 unidades; a largura em pixels acompanha a qualidade (`-ql` = 640×480, `--quality=m` = 960×720, padrão adotado). Textos largos passam pelo helper `fit()`, que encolhe o que não cabe.
 - **Vocabulário**: usar "snapshot" (não "foto") em slides e falas; a tradução literal soava estranha.
 - `requirements.txt`: `manim 0.22.1` + `manim-slides[pyside6] 5.7.1`, instalados em `.venv` (Python 3.14).
@@ -175,3 +176,4 @@ Fluxo de trabalho: **GitHub Flow** (main + branch de feature + PR). Sem `develop
 - 2026-12-08: manim-slides descartado (prazo + custo/benefício). Terminal como foco com painel do editor e fluxograma como espelho visual. Branch `develop` e deploys separados substituídos por GitHub Flow + preview automático do Vercel. Alunos só assistem; HTML simples como projeto.
 - 2026-12-08: decisão sobre manim-slides revertida a pedido do Pedro: slides da teoria feitos em manim-slides (`aula_git.py`), com export HTML como plano B.
 - 2026-12-08: slides convertidos para 4:3 (tela do apresentador) e "fotos" trocado por "snapshots" em todo o material.
+- 2026-12-08: textos e notas dos slides movidos para `textos.json`; `aula_git.py` só lê o arquivo. Render final em 720p (`--quality=m`).

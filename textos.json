@@ -1,0 +1,172 @@
+{
+  "_leia_me": [
+    "Todos os textos dos slides de aula_git.py. Edite aqui e renderize de novo.",
+    "Uma chave por slide, na ordem da apresentação.",
+    "\\n dentro de um texto quebra a linha.",
+    "notas = notas do apresentador do passo indicado (aparecem na janela de informações do present, ou com S no HTML).",
+    "Listas com tamanho fixo (a posição de cada item está no código; o render avisa se o tamanho mudar):",
+    "  historia.marcos = 4 | snapshots.commits = 3 commits com 2, 2 e 3 arquivos | snapshots.hashes = 3",
+    "  ciencia_de_dados.motivos = 3 | quatro_areas.areas = 4 | quatro_areas.passos = 5 (clone, add, commit, push, pull)",
+    "  branches.passos = 4 (criar branch, commit, commit, merge) | github_flow.etapas = 6",
+    "As outras listas podem crescer ou diminuir (cuidado só com a largura da tela).",
+    "diff.linhas[].tipo: comando, cabecalho, removido (vermelho) ou adicionado (verde).",
+    "ciencia_de_dados.gitignore: a 1ª linha sai em cinza (comentário).",
+    "Layout, cores e tamanhos ficam no código."
+  ],
+
+  "capa": {
+    "titulo": "EST160 - Aprendendo a usar o git",
+    "subtitulo": "e versionando código sem medo",
+    "notas": "Apresentação rápida. Quem já usou git? Quem já perdeu um arquivo?"
+  },
+
+  "mapa": {
+    "titulo": "O que vamos ver hoje",
+    "itens": [
+      "Por que versionar código",
+      "Como o git pensa: commits são snapshots",
+      "Git não é GitHub",
+      "Git na ciência de dados",
+      "O fluxo de trabalho: add, commit, push, pull",
+      "Branches e Pull Requests",
+      "Mão na massa: do zero ao deploy"
+    ],
+    "notas": "Mapa da aula: ~25 min de teoria, depois prática."
+  },
+
+  "abertura": {
+    "arquivos": [
+      "trabalho_final.ipynb",
+      "trabalho_final_v2.ipynb",
+      "trabalho_final_v2_corrigido.ipynb",
+      "trabalho_final_v3_AGORA_VAI.ipynb",
+      "trabalho_final_v3_AGORA_VAI_revisado.ipynb"
+    ],
+    "notas": "Esperar a risada. Todo mundo já fez isso.",
+    "perguntas": [
+      "Qual é a versão certa?",
+      "O que mudou entre elas?",
+      "Como juntar o trabalho de 3 pessoas?"
+    ],
+    "notas_perguntas": "",
+    "resposta": "O git resolve isso.",
+    "notas_resposta": ""
+  },
+
+  "historia": {
+    "titulo": "De onde veio o git",
+    "marcos": [
+      {"ano": "1991", "texto": "Linux nasce"},
+      {"ano": "2002", "texto": "kernel adota o\nBitKeeper (pago)"},
+      {"ano": "2005", "texto": "licença cortada:\nLinus cria o git"},
+      {"ano": "2008", "texto": "nasce o\nGitHub"}
+    ],
+    "rodape": "Hoje: padrão na indústria, na academia\ne na ciência de dados.",
+    "notas": "Só a ideia: git foi feito para um projeto enorme, com milhares de pessoas."
+  },
+
+  "snapshots": {
+    "titulo": "Commit = um snapshot do projeto inteiro",
+    "rotulo_commit": "commit {n}",
+    "commits": [
+      ["README.md   v1", "analise.py  v1"],
+      ["README.md   v1", "analise.py  v2"],
+      ["README.md   v1", "analise.py  v2", "grafico.py  v1"]
+    ],
+    "notas": "",
+    "legenda_reaproveita": "Arquivo igual → o git reaproveita, não copia de novo",
+    "notas_commit2": "Mudei só a análise. O README ficou igual.",
+    "notas_commit3": "Novo arquivo de gráfico; os outros dois são reaproveitados.",
+    "hashes": ["a3f9c1e", "7d02b4a", "e51c9f0"],
+    "legenda_hash": "Cada snapshot tem um código único: o hash",
+    "notas_hash": "Cada snapshot ganha um código único (hash). É por ele que o git se refere aos commits."
+  },
+
+  "diff": {
+    "titulo": "E o diff?",
+    "subtitulo": "Não fica guardado: o git calcula na hora,\ncomparando dois snapshots.",
+    "linhas": [
+      {"tipo": "comando", "texto": "$ git diff"},
+      {"tipo": "cabecalho", "texto": "--- analise.py (commit 1)"},
+      {"tipo": "cabecalho", "texto": "+++ analise.py (commit 2)"},
+      {"tipo": "removido", "texto": "-  media = soma / n"},
+      {"tipo": "adicionado", "texto": "+  media = np.mean(valores)"}
+    ],
+    "notas": "Por isso o git é rápido e leve com código: arquivos de texto, pequenos, que mudam pouco."
+  },
+
+  "git_vs_github": {
+    "titulo": "Git não é GitHub",
+    "git": {
+      "nome": "git",
+      "itens": ["programa no seu computador", "guarda o histórico (snapshots)", "funciona offline"]
+    },
+    "github": {
+      "nome": "GitHub",
+      "itens": ["site que hospeda repositórios", "backup e compartilhamento", "Pull Requests e revisão"]
+    },
+    "analogia": "git está para o GitHub\nassim como o e-mail está para o Gmail",
+    "notas": "",
+    "notas_github": "",
+    "notas_analogia": "Alternativas ao GitHub: GitLab, Bitbucket. O git é o mesmo."
+  },
+
+  "ciencia_de_dados": {
+    "titulo": "Por que isso importa para nós",
+    "motivos": [
+      {"nome": "Reprodutibilidade", "descricao": "qual código gerou esse resultado?"},
+      {"nome": "Colaboração", "descricao": "trabalho em grupo sem trocar zip"},
+      {"nome": "Portfólio", "descricao": "seu GitHub é seu currículo técnico"}
+    ],
+    "notas": "",
+    "aviso": "Mas git não é para dados",
+    "gitignore": ["# .gitignore", "dados/", "*.csv", ".venv/", ".env      # senhas!"],
+    "rodape": "notebooks funcionam,\nmas o diff é difícil de ler",
+    "notas_aviso": "Git é para código, não para dados. Dataset grande trava o repositório; .env vaza senha."
+  },
+
+  "quatro_areas": {
+    "titulo": "Onde o seu código mora",
+    "rotulo_local": "seu computador",
+    "rotulo_remoto": "GitHub",
+    "areas": ["Pasta de\ntrabalho", "Stage\n(seleção)", "Repositório\nlocal", "Repositório\nremoto"],
+    "notas": "",
+    "passos": [
+      {"comando": "git clone", "legenda": "Baixa o repositório para o seu computador (uma vez só)", "notas": "Clone: traz tudo do GitHub."},
+      {"comando": "git add", "legenda": "Seleciona o que vai entrar no próximo snapshot", "notas": "Stage é só uma seleção: escolho o que vai no snapshot."},
+      {"comando": "git commit", "legenda": "Registra o snapshot, com uma mensagem explicando o porquê", "notas": "Commit é local! Ainda não foi para o GitHub."},
+      {"comando": "git push", "legenda": "Envia seus snapshots (commits) para o GitHub", "notas": "Agora sim está no GitHub."},
+      {"comando": "git pull", "legenda": "Traz os snapshots novos do GitHub (de colegas, ou de um merge)", "notas": "Pull: o caminho de volta."}
+    ],
+    "status": "git status: mostra em que área cada arquivo está",
+    "notas_status": "git status é o 'onde estou?'. Rodem sempre, antes e depois de tudo."
+  },
+
+  "branches": {
+    "titulo": "Branches: linhas do tempo paralelas",
+    "branch_principal": "main",
+    "branch_nova": "feature/nova-cor",
+    "legenda_inicial": "main: a versão que está no ar",
+    "notas": "",
+    "passos": [
+      {"texto": "$ git switch -c feature/nova-cor", "notas": "Criar branch é barato: só um nome apontando para um snapshot."},
+      {"texto": "$ git commit -m \"muda a cor de fundo\"", "notas": ""},
+      {"texto": "$ git commit -m \"ajusta o título\"", "notas": "A main não foi tocada. O que está no ar continua funcionando."},
+      {"texto": "Pull Request aprovado → merge na main", "notas": "O merge junta as duas linhas. Na prática faremos pelo GitHub."}
+    ]
+  },
+
+  "github_flow": {
+    "titulo": "O fluxo que vamos usar",
+    "etapas": ["main", "branch", "commits", "Pull\nRequest", "merge", "deploy"],
+    "rodape": "É assim em empresas, em projetos open source\ne nos seus trabalhos em grupo.",
+    "notas": "",
+    "notas_loop": "Ficar falando sobre o fluxo enquanto o ponto percorre."
+  },
+
+  "mao_na_massa": {
+    "titulo": "Agora, mão na massa",
+    "comando": "$ git clone github.com/turma/aula-git",
+    "notas": "Transição para a prática. Deixar o fluxograma do Excalidraw aberto."
+  }
+}
