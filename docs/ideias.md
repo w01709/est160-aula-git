@@ -94,13 +94,17 @@ Alternativas gráficas para citar em 1 linha no fechamento: painel Source Contro
 
 **Removido da teoria:** slide "o que é o Vercel". Vai para a prática, explicado na hora em que for usado (just-in-time; slide antes da hora é esquecido até lá).
 
-### Fluxograma (image.bmp), ajustes
+### Fluxograma para a prática: `docs/fluxograma.excalidraw` (feito)
 
-![fluxograma atual](image.bmp)
+Substitui o `image.bmp` (referência antiga, com o typo "Reomte" e comandos que não aparecem na demo). Fica aberto na metade direita da tela durante toda a prática.
 
-- Corrigir o typo "Reomte" → "Remote".
-- Alinhar o diagrama **apenas aos comandos usados na demo**: `clone`, `add`, `commit`, `push`, `pull`, `switch`. Tirar `fetch`, `merge` local e `checkout`: são carga cognitiva que não aparece na prática (o merge vai acontecer no GitHub, pelo PR).
-- Acrescentar uma faixa "branches" ou um segundo diagrama com o fluxo do PR: `main` → `feature` → PR → merge → deploy.
+Como abrir: [excalidraw.com](https://excalidraw.com) → menu ☰ → **Abrir** (Ctrl+O) → escolher o arquivo. Ou a extensão *Excalidraw* no VS Code. O arquivo fica só no seu navegador; não é enviado a lugar nenhum.
+
+Conteúdo:
+1. **Onde o seu código mora**: as 4 áreas (pasta de trabalho, stage, repositório local, remoto), com o fundo dividido em "seu computador" × "GitHub", e só os comandos da demo: `git clone`, `git add`, `git commit -m`, `git push`, `git pull`. Embaixo, uma caixa com os comandos de consulta: `git status`, `git diff`, `git log --oneline --graph`.
+2. **Branch, Pull Request e deploy**: o grafo `main` × `feature/nova-cor`, com os passos numerados de 1 a 5 no próprio grafo e em caixas embaixo (`git switch -c`, `add`/`commit`, `git push -u origin`, PR → revisão → merge, `git switch main` + `git pull`). Mostra onde o Vercel entra: **preview** ao dar push na branch e **produção** depois do merge.
+
+Uso em aula: depois de cada comando, apontar a seta correspondente ("você está aqui"). O estilo é o traço à mão do Excalidraw, e os rótulos de comando usam fonte monoespaçada. Os fundos das regiões estão travados (cadeado) para não serem arrastados sem querer.
 
 ## 5. Parte prática (~55 min, demo ao vivo)
 
@@ -163,7 +167,7 @@ Fluxo de trabalho: **GitHub Flow** (main + branch de feature + PR). Sem `develop
 ## 7. Pendências
 
 - [ ] Decidir nome do repositório e o conteúdo inicial do `index.html`.
-- [ ] Ajustar o fluxograma (typo, comandos, diagrama do PR).
+- [x] Fluxograma da prática (`docs/fluxograma.excalidraw`).
 - [x] Montar os ~10 slides da teoria (`aula_git.py`, manim-slides).
 - [ ] Revisar o texto dos slides e assistir ao `present` inteiro uma vez.
 - [ ] Trocar a URL de exemplo do último slide (`github.com/turma/aula-git`) pela URL real do repositório.
@@ -177,3 +181,4 @@ Fluxo de trabalho: **GitHub Flow** (main + branch de feature + PR). Sem `develop
 - 2026-12-08: decisão sobre manim-slides revertida a pedido do Pedro: slides da teoria feitos em manim-slides (`aula_git.py`), com export HTML como plano B.
 - 2026-12-08: slides convertidos para 4:3 (tela do apresentador) e "fotos" trocado por "snapshots" em todo o material.
 - 2026-12-08: textos e notas dos slides movidos para `textos.json`; `aula_git.py` só lê o arquivo. Render final em 720p (`--quality=m`).
+- 2026-12-08: fluxograma da prática criado em `docs/fluxograma.excalidraw` (4 áreas + branch/PR/deploy), substituindo o `image.bmp`.
