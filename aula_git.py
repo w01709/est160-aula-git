@@ -19,7 +19,6 @@ from manim import (
     ORIGIN,
     RIGHT,
     UP,
-    AddTextLetterByLetter,
     Arrow,
     Circumscribe,
     Create,
@@ -28,6 +27,7 @@ from manim import (
     FadeOut,
     GrowArrow,
     GrowFromCenter,
+    ImageMobject,
     Indicate,
     Line,
     MoveAlongPath,
@@ -38,6 +38,7 @@ from manim import (
     TransformFromCopy,
     VGroup,
     VMobject,
+    RESAMPLING_ALGORITHMS,
     Write,
     config,
 )
@@ -148,7 +149,7 @@ class AulaGit(Slide):
         self.quatro_areas()
         self.branches()
         self.github_flow()
-        self.mao_na_massa()
+        self.repositorio()
 
     # util
     def next_slide(self, *args, **kwargs):
@@ -514,13 +515,18 @@ class AulaGit(Slide):
         self.play(ponto.animate.move_to(caminho.get_start()), run_time=0.01)
 
     # 11 ----------------------------------------------------------------
-    def mao_na_massa(self):
-        tx = TXT["mao_na_massa"]
+    def repositorio(self):
+        tx = TXT["repositorio"]
         self.limpar(notes=tx["notas"])
-        t = fit(TC(tx["titulo"], 60, weight=BOLD)).shift(UP * 1.2)
-        terminal = card(W - 1.0, 1.4, FG, opacity=0.92, radius=0.12).next_to(t, DOWN, buff=0.8)
-        cmd = fit(code(tx["comando"], 30, "#E8E8E8"), W - 1.6).move_to(terminal)
+        t = fit(TC(tx["titulo"], 40, weight=BOLD)).to_edge(UP, buff=0.5)
+        qr = ImageMobject(str(Path(__file__).parent / tx["qrcode"]))
+        qr.set_resampling_algorithm(RESAMPLING_ALGORITHMS["nearest"])  # QR nítido, sem borrar
+        qr.height = 5.5
+        qr.next_to(t, DOWN, buff=0.4)
+        moldura = card(qr.width + 0.25, qr.height + 0.25, FG, opacity=0, radius=0.12).move_to(qr)
         self.play(Write(t))
-        self.play(FadeIn(terminal))
-        self.play(AddTextLetterByLetter(cmd), run_time=2)
+        self.play(FadeIn(qr), Create(moldura))
+        if tx["legenda"]:
+            leg = fit(code(tx["legenda"], 26, MUTED)).next_to(moldura, DOWN, buff=0.3)
+            self.play(FadeIn(leg))
         self.wait(0.5)

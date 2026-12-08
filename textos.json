@@ -164,9 +164,10 @@
     "notas_loop": "Ficar falando sobre o fluxo enquanto o ponto percorre."
   },
 
-  "mao_na_massa": {
+  "repositorio": {
     "titulo": "Acesse o repositório pelo QR Code abaixo",
-    "comando": "$ git clone github.com/turma/aula-git",
+    "qrcode": "assets/qrcode_repositorio.png",
+    "legenda": "",
     "notas": "Transição para a prática. Deixar o fluxograma do Excalidraw aberto."
   }
 }

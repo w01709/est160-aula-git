@@ -41,7 +41,7 @@ A recomendação inicial foi não usar, por causa do prazo. Pedro decidiu seguir
 
 Use `-ql` no lugar de `--quality=m` para testar mudanças rápido. Resolução final em 720p (não 1080p): renderiza bem mais rápido e o projetor não mostra diferença; dá para reeditar várias vezes.
 
-**Conteúdo gerado (31 passos, ~11 slides)**: capa, mapa, abertura `trabalho_final_v3_AGORA_VAI`, linha do tempo (1991/2002/2005/2008), commits como snapshots (arquivo reaproveitado + hash), diff calculado na hora, git × GitHub, ciência de dados + `.gitignore`, as 4 áreas com o arquivo "andando" a cada comando (clone/add/commit/push/pull + `git status`), branches (switch → 2 commits → merge), GitHub Flow com animação em loop, transição "mão na massa".
+**Conteúdo gerado (31 passos, ~11 slides)**: capa, mapa, abertura `trabalho_final_v3_AGORA_VAI`, linha do tempo (1991/2002/2005/2008), commits como snapshots (arquivo reaproveitado + hash), diff calculado na hora, git × GitHub, ciência de dados + `.gitignore`, as 4 áreas com o arquivo "andando" a cada comando (clone/add/commit/push/pull + `git status`), branches (switch → 2 commits → merge), GitHub Flow com animação em loop, slide final com o **QR code do repositório** (`assets/qrcode_repositorio.png`, caminho e título em `textos.json` → `repositorio`; `legenda` opcional mostra o link em texto embaixo do QR).
 Cada `next_slide` traz **notas do apresentador** (`notes=`), visíveis no `manim-slides present`.
 
 **Aviso no `present`: `could not find any MFT for the given media type`**
@@ -170,7 +170,7 @@ Fluxo de trabalho: **GitHub Flow** (main + branch de feature + PR). Sem `develop
 - [x] Fluxograma da prática (`docs/fluxograma.excalidraw`).
 - [x] Montar os ~10 slides da teoria (`aula_git.py`, manim-slides).
 - [ ] Revisar o texto dos slides e assistir ao `present` inteiro uma vez.
-- [ ] Trocar a URL de exemplo do último slide (`github.com/turma/aula-git`) pela URL real do repositório.
+- [ ] Testar o QR code do último slide com o celular, projetado (conferir se abre o repositório certo).
 - [ ] Testar o fluxo inteiro uma vez antes da aula, cronometrando (principalmente o tempo de deploy do Vercel).
 - [ ] Confirmar se há colega/monitor para aprovar o PR ao vivo.
 - [ ] Decidir se o bloco G (conflito) entra.
@@ -182,3 +182,4 @@ Fluxo de trabalho: **GitHub Flow** (main + branch de feature + PR). Sem `develop
 - 2026-12-08: slides convertidos para 4:3 (tela do apresentador) e "fotos" trocado por "snapshots" em todo o material.
 - 2026-12-08: textos e notas dos slides movidos para `textos.json`; `aula_git.py` só lê o arquivo. Render final em 720p (`--quality=m`).
 - 2026-12-08: fluxograma da prática criado em `docs/fluxograma.excalidraw` (4 áreas + branch/PR/deploy), substituindo o `image.bmp`.
+- 2026-12-08: último slide trocado de "mão na massa" para o QR code do repositório da apresentação.
