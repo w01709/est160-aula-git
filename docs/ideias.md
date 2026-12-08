@@ -1,37 +1,145 @@
-Farei uma apresentação hoje sobre o git, ensinando o básico da ferramenta para estudantes calouros passarem a utilizá-la no dia-a-dia.
+# Aula de Git para calouros: documento de referência
 
-Pensei, primeiramente, em separar a apresentação em duas partes uma teórica (mais curta) e uma prática (mais longa).
-A teórica teria como foco principal, apresentar visualmente o funcionamento do git, com foco em uso de comandos, passando por:
-- Mapa da apresentação (tópicos abordados)
-- História e motivação da criação do git (1 slide)
-- Por que git funciona bem com código (blobs e diffs) e a arquitetura brilhante da ferramenta
-- Diferença entre git e GitHub (1 slides)
-- Importância para nós, cientistas de dados (1 slide)
-- Apresentãção da estrutura do fluxo de trabalho no git, em fluxogramas ![exemplo](image.bmp) (2 slides)
-- Apresentação básica do que é o Vercel, e para que serve
+> Documento vivo. Registra o que foi decidido, por que, e o que ainda está em aberto.
+> Atualizado em 2026-12-08 (dia da aula).
 
-Depois, passar para uma parte prática da aula. Nela, criarei um projeto do zero, escreverei um código bem simples e farei meus primeiros commits. Depois, apresentarei o CI/CD no vercel free, prática de deploy interessante para mostrar para os alunos.
-- Download, login e credenciais (git config)
-- Criando o primeiro repositório (mostrando no GitHub)
-- Clonando e fazendo o primeiro commit (git clone)
-- Criando minha própria branch (git checkout -b)
-- Vendo onde estou e o que mudou (git status), escrevendo um pouco de código e vendo novamente (git status + git diff)
-- Adicionando código no stage (git add) e explicando que o stage é, basicamente, uma seleção
-- Commitando código (git commit -m)
-- Enviando código para o remoto, no caso, GitHub (git push -u)
-Parte 2 da parte 2:
-- Criando uma branch develop (git checkout -b)
-- Mostrando o que muda no git status
-- Escrevendo mais código nela
-- Dando push na develop (git push)
-- Conectando o Vercel no repositório do GitHub
-- Separando branches main e develop em dois deploys diferentes
-- Mostrando os dois deploys separados, e o que muda entre cada
-- Abrindo um pull request e fazendo um code review
-- Realizando um merge para a main
-- Mostrando no vercel que os dois deploys estão iguais
-- Voltando para o editor de código, dando git checkout main e sincronizando com o remoto (git pull)
+## 1. Contexto e restrições
 
-- Que tal usar manim-slides?
-- Trazer gráficos e focar em partes mais visuais/intuitivas.
-- Terminal não chama muita atenção, o que faço para prender a atenção, para além de fazer uma apresentação com animações?
+| Item | Decisão |
+|---|---|
+| Público | Calouros de Ciência de Dados, sem experiência com git |
+| Objetivo | Saírem capazes de usar o fluxo básico (clone → branch → add → commit → push → PR → merge → pull) no dia a dia |
+| Duração | 1h30 a 2h no total |
+| Preparo | **A aula é hoje.** Tudo o que exigir aprender ferramenta nova está fora |
+| Participação | Alunos **só assistem**; praticam depois com um roteiro/cheatsheet |
+| Editor dos alunos | VS Code |
+| Editor do apresentador | Zed (familiaridade). Ver ponto de atenção na seção 3 |
+| Projeto da demo | Página **HTML simples**, publicada no Vercel |
+| Material de apoio | Fluxograma no Excalidraw, aberto durante toda a parte prática |
+
+Princípio que guia os cortes: **cada minuto da aula deve mostrar algo que o aluno vai repetir na próxima semana.** O que é curiosidade vai para um slide de "para saber mais".
+
+## 2. Decisão: manim-slides? **Não.**
+
+- Aula é hoje: manim exige escrever cada animação em Python, renderizar (minutos por cena) e depurar. Não cabe.
+- Mesmo com tempo, o ganho é baixo: o conteúdo visual da aula são ~3 diagramas (4 áreas, branches, fluxo de PR). Animação programática compensa quando há muitas variações parametrizadas, que não é o caso.
+- Risco no dia: player do manim-slides travando, vídeo sem som/tela, sem plano B.
+
+**O que usar no lugar (zero preparo extra):**
+- Slides comuns (Google Slides / o que já usa) para a parte teórica, curtos e com 1 ideia por slide.
+- Diagramas do Excalidraw "construídos" aos poucos: duplicar o slide e ir revelando setas (efeito de animação sem animação).
+- **Visualização ao vivo de branches**: [learngitbranching.js.org](https://learngitbranching.js.org/?NODEMO) em modo sandbox, ou [Visualizing Git](https://git-school.github.io/visualizing-git/). Digita `git commit`, `git branch`, `git merge` e a árvore desenha sozinha. Substitui o que o manim faria, é interativo e não precisa preparo.
+- Na prática, `git log --oneline --graph --all` no terminal mostra o mesmo grafo com o repositório real.
+
+## 3. Decisão: terminal ou interface gráfica? **Terminal como protagonista, interface como espelho.**
+
+Argumentos a favor do terminal como foco:
+- Os comandos são o vocabulário comum: documentação, Stack Overflow, respostas de IA, tutoriais e servidores/clusters falam em `git add`, não em "clique no +".
+- Cada comando corresponde a uma seta do fluxograma: o mapa mental se forma direto.
+- Independe de editor: resolve a diferença Zed (apresentador) × VS Code (alunos).
+
+Por que não só terminal: terminal parado é visualmente pobre e esconde o estado. Então:
+- **Tela dividida**: editor + terminal à esquerda, fluxograma do Excalidraw à direita.
+- Depois de cada comando, mostrar o efeito no **painel de Git do editor** (arquivos mudando de "Changes" para "Staged") e apontar no fluxograma onde o código está agora ("você está aqui").
+- `git status` como bordão: rodar antes e depois de tudo. É o comando que mais vai salvar os calouros.
+
+**Ponto de atenção sobre Zed:** os alunos vão procurar no VS Code os botões que você clicar no Zed e não vão achar. Mitigação: na demo, fazer tudo pelo terminal e usar o painel do Zed só para olhar. No fechamento, um slide com print do painel **Source Control do VS Code** mapeando botão → comando (`+` = `git add`, ✓ = `git commit`, "Sync" = `pull` + `push`).
+
+Alternativas gráficas para citar em 1 linha no fechamento: painel Source Control do VS Code e extensão Git Graph; GitHub Desktop para quem travar no terminal.
+
+## 4. Parte teórica (~25 min, ~10 slides)
+
+| # | Slide | Tempo | Observação |
+|---|---|---|---|
+| 1 | Mapa da aula | 1 min | |
+| 2 | Abertura: `trabalho_final_v3_AGORA_VAI_revisado.ipynb` | 2 min | Problema que todos já viveram. Prende mais que a história |
+| 3 | História e motivação (Linus, kernel, 2005) | 2 min | 1 slide, 3 frases |
+| 4 | Como o git pensa: commits são **fotos** (snapshots) do projeto, identificadas por hash | 3 min | **Corrigir a ideia de "blobs e diffs"**, ver abaixo |
+| 5 | Git ≠ GitHub | 2 min | Git = ferramenta local; GitHub = onde o repositório remoto mora + colaboração (PR) |
+| 6 | Por que importa para cientistas de dados | 3 min | Reprodutibilidade, colaboração, portfólio. **Git não é para dados**: datasets, `.venv` e `.env` vão no `.gitignore`; notebooks geram diffs feios |
+| 7–8 | As 4 áreas e os comandos (fluxograma) | 6 min | Construir seta a seta |
+| 9 | Branches: linhas do tempo paralelas | 4 min | Ao vivo no learngitbranching sandbox |
+| 10 | Transição: "agora vamos fazer de verdade" | – | Deixar o fluxograma aberto |
+
+**Correção técnica importante (slide 4):** o git **não** guarda diffs. Ele guarda *snapshots*: cada commit aponta para uma árvore de arquivos (blobs), e arquivo que não mudou é reaproveitado pelo mesmo hash. O diff é **calculado na hora** em que você pede (`git diff`). Compressão por deltas existe, mas só como otimização interna de armazenamento (packfiles). Para calouros basta: "commit = foto do projeto inteiro; git é esperto e não duplica o que não mudou".
+
+**Removido da teoria:** slide "o que é o Vercel". Vai para a prática, explicado na hora em que for usado (just-in-time; slide antes da hora é esquecido até lá).
+
+### Fluxograma (image.bmp), ajustes
+
+![fluxograma atual](image.bmp)
+
+- Corrigir o typo "Reomte" → "Remote".
+- Alinhar o diagrama **apenas aos comandos usados na demo**: `clone`, `add`, `commit`, `push`, `pull`, `switch`. Tirar `fetch`, `merge` local e `checkout`: são carga cognitiva que não aparece na prática (o merge vai acontecer no GitHub, pelo PR).
+- Acrescentar uma faixa "branches" ou um segundo diagrama com o fluxo do PR: `main` → `feature` → PR → merge → deploy.
+
+## 5. Parte prática (~55 min, demo ao vivo)
+
+Fluxo de trabalho: **GitHub Flow** (main + branch de feature + PR). Sem `develop`.
+
+### Antes da aula (checklist, nada disso acontece ao vivo)
+
+- [ ] Git instalado, `git config --global user.name/user.email` já feito (com e-mail pessoal/acadêmico, não o corporativo).
+- [ ] Autenticado no GitHub (Git Credential Manager ou `gh auth login`): **nenhum token ou senha aparece na tela**.
+- [ ] Conta no Vercel já ligada ao GitHub.
+- [ ] Perfil de navegador limpo (sem abas, e-mails, notificações pessoais ou de trabalho). Notificações do SO desligadas.
+- [ ] Fonte do terminal/editor ≥ 20pt, tema claro (projetor), prompt mostrando a branch atual.
+- [ ] Nome do repositório e HTML inicial definidos (ver abaixo).
+- [ ] **Repositório "plano B"** já pronto e deployado, para pular etapas se algo quebrar (internet, Vercel lento).
+- [ ] Cola impressa ou numa segunda tela com a sequência exata de comandos.
+- [ ] Gerador de QR code à mão para a URL do Vercel.
+
+### Roteiro
+
+| Bloco | Tempo | O que mostrar | Comandos |
+|---|---|---|---|
+| A. Setup | 3 min | Mostrar que já está configurado; explicar o que é o `config` | `git --version`, `git config --global --list` |
+| B. Repositório | 5 min | Criar no GitHub **com README**, copiar URL, clonar, abrir no Zed | `git clone <url>`, `cd` |
+| C. Primeiro ciclo | 12 min | Criar `index.html`. Status → add → status → commit → log → push. **Repetir o ciclo uma 2ª vez, rápido**: repetição fixa | `git status`, `git diff`, `git add`, `git commit -m`, `git log --oneline`, `git push` |
+| D. Vercel | 8 min | O que é o Vercel (aqui, não na teoria). Importar repositório, deploy. **QR code na tela, alunos abrem no celular** | – |
+| E. Branch + PR | 15 min | Criar branch, mudar algo bem visível (cor de fundo, título). Push → Vercel gera **preview automático** da branch. Comparar produção × preview no celular. Abrir PR, olhar "Files changed", comentar, merge. Produção muda no celular dos alunos | `git switch -c feature/nova-cor`, `git push -u origin feature/nova-cor` |
+| F. Sincronizar | 3 min | Voltar para a main e trazer o merge | `git switch main`, `git pull`, `git log --oneline --graph --all` |
+| G. (Opcional) Conflito | 8 min | Só se sobrar tempo. Editar a mesma linha no GitHub web e localmente, `git pull`, resolver no editor | `git pull`, `git add`, `git commit` |
+| H. Fechamento | 5 min | Cheatsheet, print VS Code botão→comando, próximos passos, perguntas | – |
+
+### O que foi cortado e por quê
+
+| Item original | Decisão | Motivo |
+|---|---|---|
+| Download/instalação ao vivo | Cortado (pré-aula) | Tempo morto, risco de falha, não ensina git |
+| Branch `develop` + configurar 2 deploys separados no Vercel | **Cortado** | Git Flow é excessivo para calouros. O Vercel já cria preview automático para toda branch/PR: mesma lição (ambiente de teste × produção) com metade dos passos e sem configuração |
+| Criar branch logo depois do clone, antes do 1º commit | Reordenado | Primeiro o ciclo básico na main (fixa add/commit/push), depois branch como "próximo nível" |
+| `git checkout -b` | Trocado por `git switch -c` | Comando moderno, nome explica o que faz. Citar que tutoriais antigos usam `checkout` |
+| "Fazer code review" do próprio PR | Ajustado | O GitHub não deixa aprovar o próprio PR. Mostrar "Files changed" + comentário. Melhor ainda: chamar um colega/monitor como colaborador e ele aprova ao vivo |
+| Slide do Vercel na teoria | Movido para o bloco D | Just-in-time |
+
+### Dicas para a prática não ficar maçante
+
+1. **Celular dos alunos como segunda tela.** O QR code do Vercel transforma uma demo passiva em algo que acontece no aparelho deles. O momento do merge, em que a página muda no celular de todo mundo, é o clímax da aula.
+2. **Mudanças visíveis.** Trocar cor de fundo, título, emoji. Nada de "adicionei um comentário no código".
+3. **Pergunte antes de executar.** "O que o `git status` vai mostrar agora?" Mão levantada, depois roda. Transforma o assistir em prever.
+4. **Errar de propósito, uma vez.** Ex.: commitar esquecendo um arquivo, ou tentar `git push` de uma branch nova sem `-u`. Ler a mensagem de erro em voz alta: ensina que o git explica o que fazer.
+5. **"Você está aqui".** Depois de cada comando, apontar no fluxograma do Excalidraw em qual área o código está.
+6. **Personalizar a página.** Nome da turma, uma piada interna, a data. Eles se importam mais com a página deles.
+7. **Ritmo.** Não digitar HTML ao vivo: ter os trechos prontos para colar. Digitar só os comandos git (são o que interessa).
+8. **Duas pausas para perguntas**: depois do bloco C e depois do bloco E.
+
+## 6. Material para os alunos levarem
+
+- Cheatsheet de 1 página: os ~10 comandos da aula + o fluxograma.
+- Link do repositório da demo (com o histórico de commits/PR como exemplo).
+- Exercício para casa (substitui a prática em sala): fazer o mesmo fluxo num repositório próprio. Opcional: abrir um PR no repositório da demo adicionando o próprio nome na página.
+- "Para saber mais": learngitbranching (níveis), Pro Git (livro gratuito), GitHub Desktop.
+
+## 7. Pendências
+
+- [ ] Decidir nome do repositório e o conteúdo inicial do `index.html`.
+- [ ] Ajustar o fluxograma (typo, comandos, diagrama do PR).
+- [ ] Montar os ~10 slides da teoria.
+- [ ] Testar o fluxo inteiro uma vez antes da aula, cronometrando (principalmente o tempo de deploy do Vercel).
+- [ ] Confirmar se há colega/monitor para aprovar o PR ao vivo.
+- [ ] Decidir se o bloco G (conflito) entra.
+
+## Histórico de decisões
+
+- 2026-12-08: manim-slides descartado (prazo + custo/benefício). Terminal como foco com painel do editor e fluxograma como espelho visual. Branch `develop` e deploys separados substituídos por GitHub Flow + preview automático do Vercel. Alunos só assistem; HTML simples como projeto.
